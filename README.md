@@ -8,7 +8,7 @@ bundled by Vite.
 
 ## Prerequisites
 
-- Node.js 20+ (developed on Node 24)
+- Node.js 22.12+ (developed on Node 24, the current LTS)
 - npm
 
 ## Install & run
