@@ -47,7 +47,14 @@
         "noUnresolvedImports": "off",
         // Vite resolves extensions; Feature-Sliced Design imports go through
         // extensionless public-API barrels (e.g. `from './app'`), so don't require them.
-        "useImportExtensions": "off"
+        "useImportExtensions": "off",
+        // Qwik-specific rule; this is a React app.
+        "useQwikValidLexicalScope": "off"
+      },
+      "security": {
+        // Entropy heuristic false-positives on plain identifiers like 'isUrgentFromId';
+        // this app holds no secrets (public, unauthenticated API).
+        "noSecrets": "off"
       },
       "suspicious": {
         // `className`/`htmlFor` are correct in React; this rule targets non-React frameworks.
@@ -58,6 +65,8 @@
         "noJsxLiterals": "off",
         // Hex colors are standard, readable CSS.
         "noHexColors": "off",
+        // Domain math (id % 4, id % 7) and test fixtures use intentional literal numbers.
+        "noMagicNumbers": "off",
         // Enforce kebab-case for every file name (project convention).
         "useFilenamingConvention": {
           "level": "error",
@@ -85,6 +94,10 @@
         "rules": {
           "style": {
             "noDefaultExport": "off"
+          },
+          "correctness": {
+            // Build config runs in Node and may import node: builtins.
+            "noNodejsModules": "off"
           }
         }
       }
