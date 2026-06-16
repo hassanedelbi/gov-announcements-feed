@@ -1,14 +1,53 @@
 :root {
+  /* light-dark() resolves against color-scheme; the toggle flips it via
+     [data-theme], otherwise the OS preference is used. */
+  color-scheme: light dark;
+
+  --color-bg: light-dark(#ffffff, #0f1419);
+  --color-surface: light-dark(#eceff1, #1a232b);
+  --color-border: light-dark(#dee2e6, #2c3a44);
+  --color-text: light-dark(#263238, #e6edf0);
+  --color-text-muted: light-dark(#607d8b, #9fb1bb);
+
+  --color-primary: light-dark(#263238, #e6edf0); /* brand + heading text */
+  --color-link: light-dark(#455a64, #b9c7d0);
+  --color-accent: light-dark(#ec4d4d, #ff6b6b); /* hover / CTA */
+
+  /* Filled UI. These backgrounds stay dark enough for white text in both schemes;
+     the selected chip inverts, so its text is paired to stay legible. */
+  --color-on-fill: #ffffff;
+  --color-badge-bg: light-dark(#455a64, #3b4b57);
+  /* Urgent: a fill (white text on it) and a text colour (on the page bg) need
+     opposite lightness in dark mode, so they are separate. Both clear WCAG AA. */
+  --color-urgent-bg: light-dark(#c62828, #d32f2f);
+  --color-urgent-text: light-dark(#c62828, #f87171);
+  --color-selected-bg: light-dark(#263238, #e6edf0);
+  --color-selected-text: light-dark(#ffffff, #0f1419);
+
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --radius: 8px;
+  --space: 1rem;
+  --max-width: 64rem;
 
   font-family: var(--font-sans);
   line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Manual theme override: the toggle sets data-theme; with no attribute the OS wins. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 *,
@@ -20,6 +59,190 @@
 body {
   margin: 0;
   min-height: 100vh;
-  color: #1a1a1a;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+a {
+  color: var(--color-link);
+}
+
+/* Accessibility: visually hidden but available to screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout (logical properties keep it RTL-ready). */
+.app-header {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.nav {
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding: var(--space);
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.nav__brand {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.theme-toggle {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.app-main {
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding: var(--space);
+}
+
+.feed__heading {
+  margin-block: 0 var(--space);
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+/* Feed controls */
+.feed__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  align-items: center;
+  margin-block-end: var(--space);
+}
+
+.feed__search {
+  flex: 1 1 16rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.feed__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip {
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  color: var(--color-selected-text);
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-bg);
+}
+
+/* Feed list + cards */
+.feed__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space);
+}
+
+.card {
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  color: var(--color-on-fill);
+  background: var(--color-badge-bg);
+}
+
+.badge--urgent {
+  background: var(--color-urgent-bg);
+}
+
+.card__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.card__title a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.card__title a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.card__excerpt {
+  margin: 0;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Status + not-found */
+.status {
+  padding: var(--space);
+  color: var(--color-text-muted);
+}
+
+.status--error {
+  color: var(--color-urgent-text);
+}
+
+.not-found {
+  padding: var(--space);
 }

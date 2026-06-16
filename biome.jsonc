@@ -51,6 +51,16 @@
         // Qwik-specific rule; this is a React app.
         "useQwikValidLexicalScope": "off"
       },
+      "complexity": {
+        // React components and test files are legitimately long; a per-function line cap fights them.
+        "noExcessiveLinesPerFunction": "off"
+      },
+      "performance": {
+        // Solid.js-specific rule; this is a React app.
+        "useSolidForComponent": "off",
+        // Inline JSX handlers are idiomatic React; not worth useCallback on every handler.
+        "noJsxPropsBind": "off"
+      },
       "security": {
         // Entropy heuristic false-positives on plain identifiers like 'isUrgentFromId';
         // this app holds no secrets (public, unauthenticated API).
@@ -69,6 +79,8 @@
         "noMagicNumbers": "off",
         // Ternaries are idiomatic in JS and JSX (conditional rendering); allow them.
         "noTernary": "off",
+        // We export at the declaration site (consistent across the codebase), not in a trailing block.
+        "useExportsLast": "off",
         // Enforce kebab-case for every file name (project convention).
         "useFilenamingConvention": {
           "level": "error",

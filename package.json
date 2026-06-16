@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "lint": "biome lint",
     "format": "biome format --write",
-    "check": "biome check",
+    "check": "biome check --error-on-warnings",
     "fix": "biome check --write",
     "arch": "steiger ./src",
     "test": "vitest run",

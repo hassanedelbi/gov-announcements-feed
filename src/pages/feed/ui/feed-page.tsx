@@ -1,0 +1,137 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import {
+  type Announcement,
+  AnnouncementCard,
+  CATEGORIES,
+  loadAllAnnouncements,
+} from '@/entities/announcement'
+import { isAbortError } from '@/shared/lib/async'
+
+type Status = 'loading' | 'error' | 'ready'
+
+const FILTERS = ['All', ...CATEGORIES] as const
+
+export function FeedPage() {
+  const [status, setStatus] = useState<Status>('loading')
+  const [items, setItems] = useState<Announcement[]>([])
+  const [retryToken, setRetryToken] = useState(0)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const query = searchParams.get('q') ?? ''
+  const categoryParam = searchParams.get('category') ?? 'All'
+  // Clamp an unknown ?category= (e.g. a hand-edited URL) back to 'All'.
+  const activeCategory = (FILTERS as readonly string[]).includes(categoryParam)
+    ? categoryParam
+    : 'All'
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retryToken is an intentional re-fetch trigger.
+  useEffect(() => {
+    const controller = new AbortController()
+    setStatus('loading')
+    loadAllAnnouncements(controller.signal)
+      .then((list) => {
+        setItems(list)
+        setStatus('ready')
+      })
+      .catch((error: unknown) => {
+        // A cancelled request (unmount / Retry) must not surface as an error.
+        if (!isAbortError(error)) {
+          setStatus('error')
+        }
+      })
+    return () => controller.abort()
+  }, [retryToken])
+
+  const filtered = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase()
+    return items.filter((announcement) => {
+      const matchesQuery =
+        normalizedQuery === '' ||
+        announcement.title.toLowerCase().includes(normalizedQuery)
+      const matchesCategory =
+        activeCategory === 'All' || announcement.category === activeCategory
+      return matchesQuery && matchesCategory
+    })
+  }, [items, query, activeCategory])
+
+  const updateParam = (key: string, value: string) => {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (value === '' || (key === 'category' && value === 'All')) {
+          next.delete(key)
+        } else {
+          next.set(key, value)
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  return (
+    <section className="feed">
+      <h1 className="feed__heading">Announcements</h1>
+
+      {status === 'loading' && (
+        <p className="status" role="status">
+          Loading announcements...
+        </p>
+      )}
+
+      {status === 'error' && (
+        <div className="status status--error" role="alert">
+          <p>Could not load announcements.</p>
+          <button
+            type="button"
+            onClick={() => setRetryToken((token) => token + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && (
+        <>
+          <div className="feed__controls">
+            <input
+              type="search"
+              className="feed__search"
+              placeholder="Search by title"
+              aria-label="Search announcements by title"
+              value={query}
+              onChange={(event) => updateParam('q', event.target.value)}
+            />
+            <fieldset className="feed__filters">
+              <legend className="visually-hidden">Filter by category</legend>
+              {FILTERS.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  className="chip"
+                  aria-pressed={activeCategory === category}
+                  onClick={() => updateParam('category', category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </fieldset>
+          </div>
+
+          {filtered.length === 0 ? (
+            <p className="status">No announcements match your filters.</p>
+          ) : (
+            <ul className="feed__list">
+              {filtered.map((announcement) => (
+                <li key={announcement.id}>
+                  <AnnouncementCard announcement={announcement} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

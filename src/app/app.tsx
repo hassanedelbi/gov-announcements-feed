@@ -1,7 +1,6 @@
+import { RouterProvider } from 'react-router'
+import { router } from './router'
+
 export function App() {
-  return (
-    <main className="app">
-      <h1>Government Announcements Feed</h1>
-    </main>
-  )
+  return <RouterProvider router={router} />
 }
