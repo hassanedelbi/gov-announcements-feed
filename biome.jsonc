@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  // Respect .gitignore so Biome never lints node_modules/dist/etc.
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "master"
+  },
+  "files": {
+    "ignoreUnknown": false
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80,
+    "lineEnding": "lf"
+  },
+  // Auto-organize imports as a source assist action.
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    // Framework-aware rule sets (React hooks/JSX correctness, test best practices).
+    "domains": {
+      "react": "all",
+      "test": "all"
+    },
+    "rules": {
+      // Strictest baseline: every stable rule on...
+      "preset": "all",
+      // ...plus the recommended set of nursery (not-yet-stable) rules.
+      "nursery": {
+        "recommended": true
+      },
+      // A handful of `all` rules are wrong for THIS project, disabled deliberately:
+      "correctness": {
+        // False-positives on React's named exports (e.g. StrictMode). TypeScript
+        // already verifies imports resolve, so this rule is redundant here.
+        "noUnresolvedImports": "off"
+      },
+      "suspicious": {
+        // `className`/`htmlFor` are correct in React; this rule targets non-React frameworks.
+        "noReactSpecificProps": "off"
+      },
+      "style": {
+        // Hard-coded copy in JSX is fine, internationalisation is out of scope.
+        "noJsxLiterals": "off",
+        // Hex colors are standard, readable CSS.
+        "noHexColors": "off"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "overrides": [
+    {
+      // Build/test config files are required to use a default export.
+      "includes": ["**/*.config.ts", "**/*.config.js", "**/*.config.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}
