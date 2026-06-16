@@ -7,6 +7,7 @@ import {
   getCachedAnnouncements,
   loadAllAnnouncements,
 } from '@/entities/announcement'
+import { BookmarkButton } from '@/features/bookmark'
 import { isAbortError } from '@/shared/lib/async'
 
 type Status = 'loading' | 'error' | 'ready'
@@ -134,7 +135,15 @@ export function FeedPage() {
             <ul className="feed__list">
               {filtered.map((announcement) => (
                 <li key={announcement.id}>
-                  <AnnouncementCard announcement={announcement} />
+                  <AnnouncementCard
+                    announcement={announcement}
+                    action={
+                      <BookmarkButton
+                        id={announcement.id}
+                        title={announcement.title}
+                      />
+                    }
+                  />
                 </li>
               ))}
             </ul>

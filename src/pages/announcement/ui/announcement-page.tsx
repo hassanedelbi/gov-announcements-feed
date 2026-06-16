@@ -5,6 +5,7 @@ import {
   fetchAnnouncement,
   getCachedAnnouncement,
 } from '@/entities/announcement'
+import { BookmarkButton } from '@/features/bookmark'
 import { HttpError } from '@/shared/api'
 import { isAbortError } from '@/shared/lib/async'
 
@@ -109,11 +110,17 @@ export function AnnouncementPage() {
 
       {state.status === 'ready' && (
         <>
-          <div className="card__badges">
-            <span className="badge">{state.announcement.category}</span>
-            {state.announcement.isUrgent ? (
-              <span className="badge badge--urgent">Urgent</span>
-            ) : null}
+          <div className="card__header">
+            <div className="card__badges">
+              <span className="badge">{state.announcement.category}</span>
+              {state.announcement.isUrgent ? (
+                <span className="badge badge--urgent">Urgent</span>
+              ) : null}
+            </div>
+            <BookmarkButton
+              id={state.announcement.id}
+              title={state.announcement.title}
+            />
           </div>
           <h1 className="detail__title">{state.announcement.title}</h1>
           <p className="detail__meta">Reference #{state.announcement.id}</p>
