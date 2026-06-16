@@ -11,7 +11,8 @@
     "lint": "biome lint",
     "format": "biome format --write",
     "check": "biome check",
-    "fix": "biome check --write"
+    "fix": "biome check --write",
+    "arch": "steiger ./src"
   },
   "dependencies": {
     "react": "^19.2.7",
@@ -20,10 +21,12 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.0",
+    "@feature-sliced/steiger-plugin": "^0.6.0",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
+    "steiger": "^0.5.13",
     "typescript": "~6.0.3",
     "vite": "^8.0.16"
   }

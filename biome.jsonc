@@ -44,7 +44,10 @@
       "correctness": {
         // False-positives on React's named exports (e.g. StrictMode). TypeScript
         // already verifies imports resolve, so this rule is redundant here.
-        "noUnresolvedImports": "off"
+        "noUnresolvedImports": "off",
+        // Vite resolves extensions; Feature-Sliced Design imports go through
+        // extensionless public-API barrels (e.g. `from './app'`), so don't require them.
+        "useImportExtensions": "off"
       },
       "suspicious": {
         // `className`/`htmlFor` are correct in React; this rule targets non-React frameworks.
@@ -54,7 +57,14 @@
         // Hard-coded copy in JSX is fine, internationalisation is out of scope.
         "noJsxLiterals": "off",
         // Hex colors are standard, readable CSS.
-        "noHexColors": "off"
+        "noHexColors": "off",
+        // Enforce kebab-case for every file name (project convention).
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
+        }
       }
     }
   },
@@ -75,6 +85,17 @@
         "rules": {
           "style": {
             "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      // Feature-Sliced Design public-API files are intentional barrels (re-exports).
+      "includes": ["**/index.ts", "**/index.tsx"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
           }
         }
       }
