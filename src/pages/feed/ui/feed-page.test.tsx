@@ -2,7 +2,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resetAnnouncementsCache } from '@/entities/announcement'
+import {
+  loadAllAnnouncements,
+  resetAnnouncementsCache,
+} from '@/entities/announcement'
 import { FeedPage } from './feed-page'
 
 // id 1 -> Transport, id 4 -> Health (per the id % 4 mapping).
@@ -62,6 +65,19 @@ describe('FeedPage', () => {
 
     expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
     expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()
+  })
+
+  it('renders from a warm cache with no loading flash or refetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okJson(posts))
+    vi.stubGlobal('fetch', fetchMock)
+    await loadAllAnnouncements() // warms the cache (one /posts request)
+
+    renderFeed()
+
+    // Seeded from cache: results are present at once, no loading status shown.
+    expect(screen.getByText('Road Works Downtown')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1) // no second /posts request
   })
 
   it('filters by category', async () => {

@@ -1,5 +1,6 @@
 export {
   getCachedAnnouncement,
+  getCachedAnnouncements,
   loadAllAnnouncements,
   resetAnnouncementsCache,
 } from './api/announcements-cache'

@@ -50,6 +50,11 @@ export function loadAllAnnouncements(
   return withSignal(inFlight, signal)
 }
 
+/** Synchronous access to the cached list; null if not loaded yet. */
+export function getCachedAnnouncements(): Announcement[] | null {
+  return cache
+}
+
 /** Synchronous lookup over the cached list; null if not loaded or not found. */
 export function getCachedAnnouncement(id: number): Announcement | null {
   return cache?.find((announcement) => announcement.id === id) ?? null

@@ -4,6 +4,7 @@ import {
   type Announcement,
   AnnouncementCard,
   CATEGORIES,
+  getCachedAnnouncements,
   loadAllAnnouncements,
 } from '@/entities/announcement'
 import { isAbortError } from '@/shared/lib/async'
@@ -13,8 +14,12 @@ type Status = 'loading' | 'error' | 'ready'
 const FILTERS = ['All', ...CATEGORIES] as const
 
 export function FeedPage() {
-  const [status, setStatus] = useState<Status>('loading')
-  const [items, setItems] = useState<Announcement[]>([])
+  const [status, setStatus] = useState<Status>(() =>
+    getCachedAnnouncements() ? 'ready' : 'loading',
+  )
+  const [items, setItems] = useState<Announcement[]>(
+    () => getCachedAnnouncements() ?? [],
+  )
   const [retryToken, setRetryToken] = useState(0)
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -27,6 +32,10 @@ export function FeedPage() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryToken is an intentional re-fetch trigger.
   useEffect(() => {
+    // Warm cache: render from the seed, no refetch or loading flash.
+    if (getCachedAnnouncements()) {
+      return
+    }
     const controller = new AbortController()
     setStatus('loading')
     loadAllAnnouncements(controller.signal)

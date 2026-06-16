@@ -1,8 +1,15 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resetAnnouncementsCache } from '@/entities/announcement'
 import { routes } from './router'
+
+// id 4 -> Health, "Flu Vaccine Drive"; id 1 -> Transport, "Road Works Downtown".
+const posts = [
+  { userId: 1, id: 1, title: 'road works downtown', body: 'a' },
+  { userId: 1, id: 4, title: 'flu vaccine drive', body: 'b' },
+]
 
 const okJson = (data: unknown): Response =>
   ({ ok: true, status: 200, json: () => Promise.resolve(data) }) as Response
@@ -33,5 +40,29 @@ describe('router', () => {
     expect(
       screen.getByRole('heading', { name: 'Page not found' }),
     ).toBeInTheDocument()
+  })
+
+  it('preserves the feed filter when returning from a detail page', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
+    const router = createMemoryRouter(routes, {
+      initialEntries: ['/announcements?q=flu'],
+    })
+    render(<RouterProvider router={router} />)
+
+    // Feed opens filtered to 'flu': only the vaccine card is listed.
+    const link = await screen.findByRole('link', { name: 'Flu Vaccine Drive' })
+    expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
+
+    await userEvent.click(link)
+    expect(
+      await screen.findByRole('heading', { name: 'Flu Vaccine Drive' }),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    // navigate(-1) pops to /announcements?q=flu, so the filter is still applied.
+    expect(await screen.findByDisplayValue('flu')).toBeInTheDocument()
+    expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
+    expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()
   })
 })

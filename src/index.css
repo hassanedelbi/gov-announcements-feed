@@ -3,6 +3,10 @@
      [data-theme], otherwise the OS preference is used. */
   color-scheme: light dark;
 
+  /* Always reserve the scrollbar gutter so short pages do not re-center the
+     layout when navigating from a scrollable list to a single item. */
+  scrollbar-gutter: stable;
+
   --color-bg: light-dark(#ffffff, #0f1419);
   --color-surface: light-dark(#eceff1, #1a232b);
   --color-border: light-dark(#dee2e6, #2c3a44);
@@ -231,6 +235,35 @@ a {
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Detail page */
+.detail__title {
+  margin-block: 0.5rem 0.75rem;
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+.detail__meta {
+  margin-block: 0 var(--space);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.detail__body {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.back {
+  margin-block-end: var(--space);
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
 }
 
 /* Status + not-found */
