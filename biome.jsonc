@@ -67,6 +67,8 @@
         "noHexColors": "off",
         // Domain math (id % 4, id % 7) and test fixtures use intentional literal numbers.
         "noMagicNumbers": "off",
+        // Ternaries are idiomatic in JS and JSX (conditional rendering); allow them.
+        "noTernary": "off",
         // Enforce kebab-case for every file name (project convention).
         "useFilenamingConvention": {
           "level": "error",
