@@ -11,7 +11,9 @@
   --color-surface: light-dark(#eceff1, #1a232b);
   --color-border: light-dark(#dee2e6, #2c3a44);
   --color-text: light-dark(#263238, #e6edf0);
-  --color-text-muted: light-dark(#607d8b, #9fb1bb);
+  /* Light value is blue-grey 600, not 500: 500 (#607d8b) misses WCAG AA (4.5:1)
+     on cards and the page background. */
+  --color-text-muted: light-dark(#546e7a, #9fb1bb);
 
   --color-primary: light-dark(#263238, #e6edf0); /* brand + heading text */
   --color-link: light-dark(#455a64, #b9c7d0);
@@ -67,8 +69,22 @@ body {
   background: var(--color-bg);
 }
 
+/* Sticky footer: the shell fills the viewport and main grows to push the
+   footer to the bottom on short pages. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 a {
   color: var(--color-link);
+}
+
+/* Visible keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Accessibility: visually hidden but available to screen readers. */
@@ -148,7 +164,28 @@ a {
 }
 
 .app-main {
+  flex: 1;
+  width: 100%;
   max-width: var(--max-width);
   margin-inline: auto;
   padding: var(--space);
+}
+
+/* main is only focused programmatically on route change, so it needs no ring. */
+.app-main:focus {
+  outline: none;
+}
+
+.app-footer {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding: var(--space);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-footer p {
+  margin: 0;
 }

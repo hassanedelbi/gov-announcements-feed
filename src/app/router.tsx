@@ -4,10 +4,12 @@ import { BookmarksPage } from '@/pages/bookmarks'
 import { FeedPage } from '@/pages/feed'
 import { NotFound } from '@/pages/not-found'
 import { RootLayout } from './root-layout'
+import { RouteError } from './route-error'
 
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Navigate to="/announcements" replace={true} /> },
       { path: 'announcements', element: <FeedPage /> },

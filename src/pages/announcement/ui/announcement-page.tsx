@@ -8,6 +8,7 @@ import {
 import { BookmarkButton } from '@/features/bookmark'
 import { HttpError } from '@/shared/api'
 import { isAbortError } from '@/shared/lib/async'
+import { useDocumentTitle } from '@/shared/lib/seo'
 
 type State =
   | { status: 'loading' }
@@ -34,6 +35,10 @@ export function AnnouncementPage() {
 
   const [state, setState] = useState<State>(() => resolveInitial(id, isValidId))
   const [retryToken, setRetryToken] = useState(0)
+
+  useDocumentTitle(
+    state.status === 'ready' ? state.announcement.title : 'Announcement',
+  )
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryToken is an intentional re-fetch trigger.
   useEffect(() => {

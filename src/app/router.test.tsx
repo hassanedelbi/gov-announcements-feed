@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -31,6 +31,8 @@ describe('router', () => {
     expect(
       await screen.findByRole('heading', { name: 'Announcements' }),
     ).toBeInTheDocument()
+    // The shell renders its footer landmark on every route.
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
   it('renders the not-found page for an unknown route', () => {
@@ -64,5 +66,22 @@ describe('router', () => {
     expect(await screen.findByDisplayValue('flu')).toBeInTheDocument()
     expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
     expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()
+  })
+
+  it('moves focus to the main region on navigation', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
+    const router = createMemoryRouter(routes, {
+      initialEntries: ['/announcements?q=flu'],
+    })
+    render(<RouterProvider router={router} />)
+
+    const link = await screen.findByRole('link', { name: 'Flu Vaccine Drive' })
+    await userEvent.click(link)
+    await screen.findByRole('heading', { name: 'Flu Vaccine Drive' })
+
+    // Route change should hand focus to <main> for keyboard / SR users.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('main'))
+    })
   })
 })

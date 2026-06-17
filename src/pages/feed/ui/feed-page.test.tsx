@@ -74,9 +74,11 @@ describe('FeedPage', () => {
 
     renderFeed()
 
-    // Seeded from cache: results are present at once, no loading status shown.
+    // Seeded from cache: results are present at once, no loading message shown.
     expect(screen.getByText('Road Works Downtown')).toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Loading announcements...'),
+    ).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1) // no second /posts request
   })
 
