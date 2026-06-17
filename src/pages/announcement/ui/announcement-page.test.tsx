@@ -78,6 +78,20 @@ describe('AnnouncementPage', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('rejects a non-canonical numeric id (1e3) without a fetch', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    // Number("1e3") is 1000, but the URL is not a plain integer, so it must
+    // resolve to not-found rather than fetching /posts/1000.
+    renderAt('/announcements/1e3')
+
+    expect(
+      screen.getByRole('heading', { name: 'Announcement not found' }),
+    ).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('shows not-found when the announcement does not exist (404)', async () => {
     vi.stubGlobal(
       'fetch',

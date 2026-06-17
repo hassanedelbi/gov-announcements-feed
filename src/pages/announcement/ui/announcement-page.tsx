@@ -54,7 +54,10 @@ export function AnnouncementPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const id = Number(params.id)
-  const isValidId = Number.isInteger(id) && id > 0
+  // Require a canonical positive integer: String(id) === params.id rejects
+  // "1e3", "007", and "7.0" (which Number() would coerce) so a malformed URL
+  // resolves to not-found without a wasted fetch.
+  const isValidId = Number.isInteger(id) && id > 0 && String(id) === params.id
 
   const [state, setState] = useState<State>(() => resolveInitial(id, isValidId))
   const [retryToken, setRetryToken] = useState(0)

@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HttpError } from './http-error'
+import { ParseError } from './parse-error'
 import { request } from './request'
+
+const rejectingBody = (reason: unknown): Response =>
+  ({ ok: true, status: 200, json: () => Promise.reject(reason) }) as Response
 
 const response = (data: unknown, ok = true, status = 200): Response =>
   ({ ok, status, json: () => Promise.resolve(data) }) as Response
@@ -29,6 +33,33 @@ describe('request', () => {
     )
     await expect(request('https://api.test/posts/999')).rejects.toMatchObject({
       status: 404,
+    })
+  })
+
+  it('throws ParseError (preserving the cause) on a malformed 2xx body', async () => {
+    const cause = new SyntaxError('bad json')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(rejectingBody(cause)))
+
+    const error = await request('https://api.test/posts').catch(
+      (e: unknown) => e,
+    )
+    expect(error).toBeInstanceOf(ParseError)
+    expect((error as ParseError).cause).toBe(cause)
+  })
+
+  it('preserves an AbortError thrown while reading the body', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          rejectingBody(new DOMException('aborted', 'AbortError')),
+        ),
+    )
+
+    // A cancellation must not be reclassified as a parse failure.
+    await expect(request('https://api.test/posts')).rejects.toMatchObject({
+      name: 'AbortError',
     })
   })
 
