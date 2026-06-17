@@ -64,4 +64,28 @@ describe('bookmarks store', () => {
 
     expect(result.current).toBe(2)
   })
+
+  it("does not clobber another tab's concurrent write", () => {
+    // Another tab persisted id 9; our store has not seen the event yet.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([9]))
+
+    // toggleBookmark re-reads storage before writing, so 9 survives next to 3.
+    act(() => toggleBookmark(3))
+
+    expect(stored().sort((a, b) => a - b)).toEqual([3, 9])
+  })
+
+  it('re-syncs when another tab clears storage (key === null)', () => {
+    const { result } = renderHook(() => useBookmarkCount())
+    act(() => toggleBookmark(4))
+    expect(result.current).toBe(1)
+
+    act(() => {
+      localStorage.clear()
+      // localStorage.clear() fires a storage event with key === null.
+      globalThis.dispatchEvent(new StorageEvent('storage', { key: null }))
+    })
+
+    expect(result.current).toBe(0)
+  })
 })

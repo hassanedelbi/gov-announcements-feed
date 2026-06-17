@@ -33,4 +33,11 @@ describe('titleCase', () => {
   it('collapses runs of whitespace between words', () => {
     expect(titleCase('road   works')).toBe('Road Works')
   })
+
+  it('preserves embedded capitals and acronyms', () => {
+    // Only the first letter of each whitespace-separated word is touched, so
+    // an existing acronym keeps its casing rather than being lower-cased.
+    expect(titleCase('COVID-19 booster clinic')).toBe('COVID-19 Booster Clinic')
+    expect(titleCase('new RTA service')).toBe('New RTA Service')
+  })
 })

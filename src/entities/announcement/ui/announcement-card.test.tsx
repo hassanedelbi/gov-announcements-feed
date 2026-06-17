@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { Announcement } from '../model/announcement'
 import { AnnouncementCard } from './announcement-card'
@@ -12,12 +12,14 @@ const sample: Announcement = {
   isUrgent: true,
 }
 
-const renderCard = (announcement: Announcement) =>
-  render(
-    <MemoryRouter>
-      <AnnouncementCard announcement={announcement} />
-    </MemoryRouter>,
+// The card reads view-transition state, which requires a data router.
+const renderCard = (announcement: Announcement) => {
+  const router = createMemoryRouter(
+    [{ path: '/', element: <AnnouncementCard announcement={announcement} /> }],
+    { initialEntries: ['/'] },
   )
+  return render(<RouterProvider router={router} />)
+}
 
 describe('AnnouncementCard', () => {
   it('links the title to the detail route', () => {

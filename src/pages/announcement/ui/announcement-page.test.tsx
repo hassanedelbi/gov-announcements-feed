@@ -41,7 +41,12 @@ describe('AnnouncementPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Cached Title' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Reference #1')).toBeInTheDocument() // id field shown
+    // The reference id shows in the meta line; category and urgency are badges.
+    expect(
+      screen.getByText('Reference #1', { exact: false }),
+    ).toBeInTheDocument()
+    // id 1 is not urgent (1 % 7 !== 0), so no urgent badge is rendered.
+    expect(screen.queryByText('Urgent')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1) // no second call for /posts/1
   })
 
@@ -88,6 +93,21 @@ describe('AnnouncementPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Announcement not found' }),
     ).toBeInTheDocument()
+  })
+
+  it('resolves a missing id to not-found without a request when the list is warm', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(okJson([{ userId: 1, id: 1, title: 'a', body: 'b' }]))
+    vi.stubGlobal('fetch', fetchMock)
+    await loadAllAnnouncements() // warm the full list (one request)
+
+    renderAt('/announcements/999')
+
+    expect(
+      screen.getByRole('heading', { name: 'Announcement not found' }),
+    ).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1) // no /posts/999 fetch
   })
 
   it('shows an error with a working Retry on a non-404 failure', async () => {

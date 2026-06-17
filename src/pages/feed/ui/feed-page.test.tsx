@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   loadAllAnnouncements,
@@ -17,12 +17,15 @@ const posts = [
 const okJson = (data: unknown): Response =>
   ({ ok: true, status: 200, json: () => Promise.resolve(data) }) as Response
 
-const renderFeed = () =>
-  render(
-    <MemoryRouter initialEntries={['/announcements']}>
-      <FeedPage />
-    </MemoryRouter>,
+// FeedPage renders cards that read view-transition state, so it needs a data
+// router rather than the declarative MemoryRouter.
+const renderFeed = () => {
+  const router = createMemoryRouter(
+    [{ path: '/announcements', element: <FeedPage /> }],
+    { initialEntries: ['/announcements'] },
   )
+  return render(<RouterProvider router={router} />)
+}
 
 afterEach(() => {
   resetAnnouncementsCache()
@@ -87,10 +90,11 @@ describe('FeedPage', () => {
     renderFeed()
     await screen.findByText('Road Works Downtown')
 
-    expect(screen.getByRole('status')).toHaveTextContent('2 announcements')
+    // The visible count updates live (the polite announcement is debounced).
+    expect(screen.getByText('2 results')).toBeInTheDocument()
 
     await userEvent.type(screen.getByRole('searchbox'), 'flu')
-    expect(screen.getByRole('status')).toHaveTextContent('1 announcement')
+    expect(screen.getByText('1 result')).toBeInTheDocument()
   })
 
   it('filters by category', async () => {
@@ -98,7 +102,7 @@ describe('FeedPage', () => {
     renderFeed()
     await screen.findByText('Road Works Downtown')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Health' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Health' }))
 
     expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
     expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()

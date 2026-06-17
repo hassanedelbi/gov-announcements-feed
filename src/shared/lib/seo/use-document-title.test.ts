@@ -11,11 +11,11 @@ afterEach(() => {
 describe('useDocumentTitle', () => {
   it('suffixes a page title with the site name', () => {
     renderHook(() => useDocumentTitle('Bookmarks'))
-    expect(document.title).toBe('Bookmarks | Government Announcements')
+    expect(document.title).toBe('Bookmarks | GovAnnounce')
   })
 
   it('falls back to the base title when no page title is given', () => {
     renderHook(() => useDocumentTitle())
-    expect(document.title).toBe('Government Announcements')
+    expect(document.title).toBe('GovAnnounce')
   })
 })

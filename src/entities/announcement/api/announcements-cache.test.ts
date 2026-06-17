@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Announcement } from '../model/announcement'
 import {
+  cacheAnnouncement,
   getCachedAnnouncement,
   loadAllAnnouncements,
   resetAnnouncementsCache,
@@ -62,6 +64,38 @@ describe('announcements cache', () => {
 
     expect(getCachedAnnouncement(1)?.title).toBe('One')
     expect(getCachedAnnouncement(999)).toBeNull()
+  })
+
+  it('write-through caches a single fetched item for later lookups', () => {
+    const item: Announcement = {
+      id: 5,
+      title: 'Deep Linked',
+      body: 'b',
+      category: 'Education',
+      isUrgent: false,
+    }
+    expect(getCachedAnnouncement(5)).toBeNull()
+
+    cacheAnnouncement(item)
+
+    // A later visit to the same detail reuses it instead of re-fetching.
+    expect(getCachedAnnouncement(5)).toEqual(item)
+  })
+
+  it('prefers the full list over a write-through entry for the same id', async () => {
+    cacheAnnouncement({
+      id: 1,
+      title: 'Stale Single',
+      body: 'x',
+      category: 'Health',
+      isUrgent: false,
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
+
+    await loadAllAnnouncements()
+
+    // The authoritative list wins once it is loaded.
+    expect(getCachedAnnouncement(1)?.title).toBe('One')
   })
 
   it('rejects an aborted caller without cancelling the shared fetch', async () => {

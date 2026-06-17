@@ -67,10 +67,7 @@ describe('router', () => {
 
     // navigate(-1) restores both the search text and the active category.
     expect(await screen.findByDisplayValue('flu')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Health' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(screen.getByRole('radio', { name: 'Health' })).toBeChecked()
     expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()
     expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
   })
