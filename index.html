@@ -7,6 +7,12 @@
       name="description"
       content="Browse, search, and bookmark official government announcements."
     />
+    <!-- Warm the API connection so the first data fetch is not gated by DNS/TLS. -->
+    <link
+      rel="preconnect"
+      href="https://jsonplaceholder.typicode.com"
+      crossorigin
+    />
     <title>Government Announcements Feed</title>
   </head>
   <body>

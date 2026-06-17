@@ -82,6 +82,17 @@ describe('FeedPage', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1) // no second /posts request
   })
 
+  it('shows a result summary that updates as you filter', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
+    renderFeed()
+    await screen.findByText('Road Works Downtown')
+
+    expect(screen.getByRole('status')).toHaveTextContent('2 announcements')
+
+    await userEvent.type(screen.getByRole('searchbox'), 'flu')
+    expect(screen.getByRole('status')).toHaveTextContent('1 announcement')
+  })
+
   it('filters by category', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
     renderFeed()

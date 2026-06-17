@@ -1,6 +1,7 @@
 :root {
-  /* light-dark() resolves against color-scheme; the toggle flips it via
-     [data-theme], otherwise the OS preference is used. */
+  /* light-dark() resolves against color-scheme. The toggle pins a choice via
+     [data-theme]; the initial value is the stored choice, or the OS preference
+     at load. */
   color-scheme: light dark;
 
   /* Always reserve the scrollbar gutter so short pages do not re-center the
@@ -47,7 +48,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Manual theme override: the toggle sets data-theme; with no attribute the OS wins. */
+/* The toggle writes data-theme to pin light or dark; without a stored choice the
+   initial theme is derived from the OS preference at load. */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -87,6 +89,24 @@ a {
   outline-offset: 2px;
 }
 
+/* Skip link: off-screen until focused, then slides into view. The badge fill is
+   dark enough for white text in both themes. */
+.skip-link {
+  position: absolute;
+  inset-block-start: -3rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  color: var(--color-on-fill);
+  background: var(--color-badge-bg);
+  border-radius: 0 0 var(--radius) var(--radius);
+  transition: inset-block-start 0.15s ease;
+}
+
+.skip-link:focus {
+  inset-block-start: 0;
+}
+
 /* Accessibility: visually hidden but available to screen readers. */
 .visually-hidden {
   position: absolute;
@@ -111,8 +131,9 @@ a {
   margin-inline: auto;
   padding: var(--space);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space);
+  gap: 0.5rem var(--space);
 }
 
 .nav__brand {

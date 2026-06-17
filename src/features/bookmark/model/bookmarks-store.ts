@@ -42,8 +42,8 @@ function bindStorageListener(): void {
   }
   storageListenerBound = true
   globalThis.addEventListener('storage', (event) => {
-    // Another tab changed the bookmarks: re-read and notify subscribers.
-    if (event.key === STORAGE_KEY) {
+    // React to our key changing, or to a full clear() (which fires key === null).
+    if (event.key === STORAGE_KEY || event.key === null) {
       ids = readStored()
       emit()
     }
@@ -63,7 +63,9 @@ function getSnapshot(): ReadonlySet<number> {
 }
 
 export function toggleBookmark(id: number): void {
-  const next = new Set(ids)
+  // Build on a fresh read, not the in-memory snapshot, so a near-simultaneous
+  // toggle in another tab is not clobbered before its storage event arrives.
+  const next = new Set(readStored())
   if (next.has(id)) {
     next.delete(id)
   } else {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Post } from './map-post'
-import { categoryFromId, isUrgentFromId, mapPost } from './map-post'
+import { categoryFromId, isPost, isUrgentFromId, mapPost } from './map-post'
 
 const post = (id: number, title = 'hello world', body = 'lorem'): Post => ({
   userId: 1,
@@ -27,6 +27,19 @@ describe('isUrgentFromId', () => {
   it('is not urgent otherwise', () => {
     expect(isUrgentFromId(1)).toBe(false)
     expect(isUrgentFromId(8)).toBe(false)
+  })
+})
+
+describe('isPost', () => {
+  it('accepts a well-formed post', () => {
+    expect(isPost({ userId: 1, id: 1, title: 't', body: 'b' })).toBe(true)
+  })
+
+  it('rejects non-objects and missing or mistyped fields', () => {
+    expect(isPost(null)).toBe(false)
+    expect(isPost('nope')).toBe(false)
+    expect(isPost({ id: '1', title: 't', body: 'b' })).toBe(false)
+    expect(isPost({ id: 1, body: 'b' })).toBe(false)
   })
 })
 

@@ -67,6 +67,10 @@ export function FeedPage() {
     })
   }, [items, query, activeCategory])
 
+  const urgentCount = filtered.filter(
+    (announcement) => announcement.isUrgent,
+  ).length
+
   const updateParam = (key: string, value: string) => {
     setSearchParams(
       (previous) => {
@@ -131,10 +135,11 @@ export function FeedPage() {
             </fieldset>
           </div>
 
-          <p className="visually-hidden" role="status">
+          <p className="feed__count" role="status">
             {filtered.length === 1
               ? '1 announcement'
               : `${filtered.length} announcements`}
+            {urgentCount > 0 ? ` · ${urgentCount} urgent` : ''}
           </p>
 
           {filtered.length === 0 ? (

@@ -31,8 +31,11 @@ describe('router', () => {
     expect(
       await screen.findByRole('heading', { name: 'Announcements' }),
     ).toBeInTheDocument()
-    // The shell renders its footer landmark on every route.
+    // The shell renders its footer landmark and a skip-to-content link.
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Skip to content' }),
+    ).toBeInTheDocument()
   })
 
   it('renders the not-found page for an unknown route', () => {
@@ -44,14 +47,14 @@ describe('router', () => {
     ).toBeInTheDocument()
   })
 
-  it('preserves the feed filter when returning from a detail page', async () => {
+  it('preserves both search and category on Back from a detail page', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(posts)))
     const router = createMemoryRouter(routes, {
-      initialEntries: ['/announcements?q=flu'],
+      initialEntries: ['/announcements?q=flu&category=Health'],
     })
     render(<RouterProvider router={router} />)
 
-    // Feed opens filtered to 'flu': only the vaccine card is listed.
+    // Feed opens filtered to 'flu' + Health: only the vaccine card is listed.
     const link = await screen.findByRole('link', { name: 'Flu Vaccine Drive' })
     expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
 
@@ -62,10 +65,14 @@ describe('router', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Back' }))
 
-    // navigate(-1) pops to /announcements?q=flu, so the filter is still applied.
+    // navigate(-1) restores both the search text and the active category.
     expect(await screen.findByDisplayValue('flu')).toBeInTheDocument()
-    expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Health' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(screen.getByText('Flu Vaccine Drive')).toBeInTheDocument()
+    expect(screen.queryByText('Road Works Downtown')).not.toBeInTheDocument()
   })
 
   it('moves focus to the main region on navigation', async () => {

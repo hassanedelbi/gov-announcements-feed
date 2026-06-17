@@ -48,6 +48,12 @@
   border-color: var(--color-selected-bg);
 }
 
+.feed__count {
+  margin-block: 0 var(--space);
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
 /* Feed list + cards */
 .feed__list {
   list-style: none;
@@ -178,4 +184,12 @@
 
 .not-found {
   padding: var(--space);
+}
+
+/* Narrow viewports: smaller headings so they do not crowd the controls. */
+@media (max-width: 32rem) {
+  .feed__heading,
+  .detail__title {
+    font-size: 1.25rem;
+  }
 }

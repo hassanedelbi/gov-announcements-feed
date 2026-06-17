@@ -40,6 +40,15 @@ describe('fetchAnnouncement', () => {
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/posts/5`, undefined)
   })
 
+  it('rejects a malformed response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(okJson({ id: 'x', title: 5 })),
+    )
+
+    await expect(fetchAnnouncement(1)).rejects.toThrow()
+  })
+
   it('throws HttpError on a 404 for a bad deep-link id', async () => {
     vi.stubGlobal(
       'fetch',

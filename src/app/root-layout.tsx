@@ -20,8 +20,12 @@ export function RootLayout() {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <NavBar />
-      <main ref={mainRef} tabIndex={-1} className="app-main">
+      {/* biome-ignore lint/correctness/useUniqueElementIds: stable, known anchor target for the skip link */}
+      <main ref={mainRef} tabIndex={-1} id="main-content" className="app-main">
         <Outlet />
       </main>
       <footer className="app-footer">

@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { useBookmarkCount } from '@/features/bookmark'
 import { ThemeToggle } from './theme-toggle'
 
@@ -10,14 +10,14 @@ export function NavBar() {
         <Link to="/announcements" className="nav__brand">
           Government Announcements
         </Link>
-        <Link
+        <NavLink
           to="/bookmarks"
           className="nav__bookmarks"
           aria-label={`Bookmarks, ${bookmarkCount} saved`}
         >
           Bookmarks
           <span className="nav__badge">{bookmarkCount}</span>
-        </Link>
+        </NavLink>
         <ThemeToggle />
       </nav>
     </header>

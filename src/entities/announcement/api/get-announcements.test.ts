@@ -40,6 +40,14 @@ describe('fetchAnnouncements', () => {
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/posts`, undefined)
   })
 
+  it('rejects a malformed response (not an array of valid posts)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson({ nope: true })))
+    await expect(fetchAnnouncements()).rejects.toThrow()
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson([{ id: 1 }])))
+    await expect(fetchAnnouncements()).rejects.toThrow()
+  })
+
   it('propagates an HttpError when the request fails', async () => {
     vi.stubGlobal(
       'fetch',

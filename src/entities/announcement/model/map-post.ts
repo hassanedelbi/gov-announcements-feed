@@ -9,6 +9,19 @@ export interface Post {
   body: string
 }
 
+/** Type guard for the fields we consume, so a malformed response fails loudly. */
+export function isPost(value: unknown): value is Post {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  const post = value as Record<string, unknown>
+  return (
+    typeof post.id === 'number' &&
+    typeof post.title === 'string' &&
+    typeof post.body === 'string'
+  )
+}
+
 /** Category derived from the post id (id % 4). */
 export function categoryFromId(id: number): Category {
   switch (id % 4) {

@@ -29,4 +29,8 @@ describe('titleCase', () => {
   it('preserves single spacing between words', () => {
     expect(titleCase('a b c')).toBe('A B C')
   })
+
+  it('collapses runs of whitespace between words', () => {
+    expect(titleCase('road   works')).toBe('Road Works')
+  })
 })
