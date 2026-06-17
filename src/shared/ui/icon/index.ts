@@ -1,3 +1,8 @@
+export { AlertIcon } from './alert-icon'
+export { ArrowLeftIcon } from './arrow-left-icon'
+export { ArrowUpIcon } from './arrow-up-icon'
 export { BookmarkIcon } from './bookmark-icon'
+export { LandmarkIcon } from './landmark-icon'
+export { MegaphoneIcon } from './megaphone-icon'
 export { MoonIcon } from './moon-icon'
 export { SunIcon } from './sun-icon'

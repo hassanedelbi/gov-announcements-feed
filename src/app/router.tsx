@@ -9,13 +9,22 @@ import { RouteError } from './route-error'
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
-    errorElement: <RouteError />,
     children: [
-      { index: true, element: <Navigate to="/announcements" replace={true} /> },
-      { path: 'announcements', element: <FeedPage /> },
-      { path: 'announcements/:id', element: <AnnouncementPage /> },
-      { path: 'bookmarks', element: <BookmarksPage /> },
-      { path: '*', element: <NotFound /> },
+      // Pathless route so a render error shows inside the layout (nav, footer,
+      // skip link stay mounted) instead of replacing the whole shell.
+      {
+        errorElement: <RouteError />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="/announcements" replace={true} />,
+          },
+          { path: 'announcements', element: <FeedPage /> },
+          { path: 'announcements/:id', element: <AnnouncementPage /> },
+          { path: 'bookmarks', element: <BookmarksPage /> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
     ],
   },
 ]

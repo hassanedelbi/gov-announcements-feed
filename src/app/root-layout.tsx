@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { BackToTop } from '@/shared/ui/back-to-top'
 import { NavBar } from './nav-bar'
 
 export function RootLayout() {
@@ -9,13 +10,15 @@ export function RootLayout() {
 
   // On route change (not the initial load), move focus to the main region so
   // keyboard and screen-reader users land at the start of the new page.
+  // preventScroll stops .focus() from scrolling <main> into view (which would
+  // push the header off-screen); ScrollRestoration owns the scroll position.
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is an intentional re-run trigger, not read in the body.
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false
       return
     }
-    mainRef.current?.focus()
+    mainRef.current?.focus({ preventScroll: true })
   }, [pathname])
 
   return (
@@ -29,8 +32,9 @@ export function RootLayout() {
         <Outlet />
       </main>
       <footer className="app-footer">
-        <p>© {new Date().getFullYear()} Government Announcements</p>
+        <p>© {new Date().getFullYear()} GovAnnounce</p>
       </footer>
+      <BackToTop />
       <ScrollRestoration />
     </>
   )
