@@ -9,12 +9,14 @@ import {
 } from '@/entities/announcement'
 import { BookmarkButton } from '@/features/bookmark'
 import { isAbortError } from '@/shared/lib/async'
+import { useDocumentTitle } from '@/shared/lib/seo'
 
 type Status = 'loading' | 'error' | 'ready'
 
 const FILTERS = ['All', ...CATEGORIES] as const
 
 export function FeedPage() {
+  useDocumentTitle()
   const [status, setStatus] = useState<Status>(() =>
     getCachedAnnouncements() ? 'ready' : 'loading',
   )
@@ -128,6 +130,12 @@ export function FeedPage() {
               ))}
             </fieldset>
           </div>
+
+          <p className="visually-hidden" role="status">
+            {filtered.length === 1
+              ? '1 announcement'
+              : `${filtered.length} announcements`}
+          </p>
 
           {filtered.length === 0 ? (
             <p className="status">No announcements match your filters.</p>

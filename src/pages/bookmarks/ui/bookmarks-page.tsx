@@ -7,6 +7,7 @@ import {
 } from '@/entities/announcement'
 import { BookmarkButton, useBookmarkIds } from '@/features/bookmark'
 import { isAbortError } from '@/shared/lib/async'
+import { useDocumentTitle } from '@/shared/lib/seo'
 
 type Status = 'loading' | 'error' | 'ready'
 
@@ -19,6 +20,8 @@ export function BookmarksPage() {
   )
   const [retryToken, setRetryToken] = useState(0)
   const bookmarkIds = useBookmarkIds()
+
+  useDocumentTitle('Bookmarks')
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryToken is an intentional re-fetch trigger.
   useEffect(() => {
