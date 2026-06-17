@@ -2,7 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tint the browser/mobile UI chrome to the page background per scheme. -->
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#ffffff"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#0f1419"
+    />
     <meta
       name="description"
       content="Browse, search, and bookmark official government announcements."
@@ -13,7 +25,23 @@
       href="https://jsonplaceholder.typicode.com"
       crossorigin
     />
-    <title>Government Announcements Feed</title>
+    <title>GovAnnounce | Government Announcements</title>
+    <script>
+      'use strict'
+      // Apply the stored or OS theme before first paint so there is no flash;
+      // useTheme keeps it in sync after mount.
+      try {
+        let theme = localStorage.getItem('theme')
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+        }
+        document.documentElement.setAttribute('data-theme', theme)
+      } catch {
+        // Ignore storage or matchMedia errors; CSS color-scheme still applies.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

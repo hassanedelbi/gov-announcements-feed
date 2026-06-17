@@ -1,19 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
 import {
   type Announcement,
   AnnouncementCard,
-  CATEGORIES,
+  AnnouncementCardSkeleton,
+  AnnouncementFilters,
+  filterAnnouncements,
   getCachedAnnouncements,
   loadAllAnnouncements,
+  useAnnouncementFilters,
 } from '@/entities/announcement'
 import { BookmarkButton } from '@/features/bookmark'
 import { isAbortError } from '@/shared/lib/async'
+import { useDebouncedValue } from '@/shared/lib/react'
 import { useDocumentTitle } from '@/shared/lib/seo'
+import { EmptyState } from '@/shared/ui/empty-state'
+import { AlertIcon, MegaphoneIcon } from '@/shared/ui/icon'
 
 type Status = 'loading' | 'error' | 'ready'
 
-const FILTERS = ['All', ...CATEGORIES] as const
+// Stable keys for the loading placeholders (no index keys).
+const SKELETON_KEYS = ['a', 'b', 'c', 'd', 'e']
 
 export function FeedPage() {
   useDocumentTitle()
@@ -24,14 +30,7 @@ export function FeedPage() {
     () => getCachedAnnouncements() ?? [],
   )
   const [retryToken, setRetryToken] = useState(0)
-  const [searchParams, setSearchParams] = useSearchParams()
-
-  const query = searchParams.get('q') ?? ''
-  const categoryParam = searchParams.get('category') ?? 'All'
-  // Clamp an unknown ?category= (e.g. a hand-edited URL) back to 'All'.
-  const activeCategory = (FILTERS as readonly string[]).includes(categoryParam)
-    ? categoryParam
-    : 'All'
+  const { query, category, setQuery, setCategory } = useAnnouncementFilters()
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryToken is an intentional re-fetch trigger.
   useEffect(() => {
@@ -55,95 +54,104 @@ export function FeedPage() {
     return () => controller.abort()
   }, [retryToken])
 
-  const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase()
-    return items.filter((announcement) => {
-      const matchesQuery =
-        normalizedQuery === '' ||
-        announcement.title.toLowerCase().includes(normalizedQuery)
-      const matchesCategory =
-        activeCategory === 'All' || announcement.category === activeCategory
-      return matchesQuery && matchesCategory
-    })
-  }, [items, query, activeCategory])
+  const filtered = useMemo(
+    () => filterAnnouncements(items, query, category),
+    [items, query, category],
+  )
 
   const urgentCount = filtered.filter(
     (announcement) => announcement.isUrgent,
   ).length
 
-  const updateParam = (key: string, value: string) => {
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        if (value === '' || (key === 'category' && value === 'All')) {
-          next.delete(key)
-        } else {
-          next.set(key, value)
-        }
-        return next
-      },
-      { replace: true },
-    )
-  }
+  const countLabel =
+    (filtered.length === 1 ? '1 result' : `${filtered.length} results`) +
+    (urgentCount > 0 ? ` · ${urgentCount} urgent` : '')
+  // The visible count updates live; the spoken announcement is debounced so a
+  // screen reader hears the final tally once typing settles, not per keystroke.
+  // "Showing" keeps the announcement text distinct from the visible count.
+  const announced = useDebouncedValue(
+    status === 'ready' ? `Showing ${countLabel.replace(' · ', ', ')}` : '',
+    400,
+  )
 
   return (
     <section className="feed">
-      <h1 className="feed__heading">Announcements</h1>
+      <div className="feed__head">
+        <h1 className="feed__heading">
+          <MegaphoneIcon size={22} />
+          Announcements
+        </h1>
+        {status === 'ready' && (
+          <p className="feed__count" aria-hidden="true">
+            {countLabel}
+          </p>
+        )}
+      </div>
 
       {status === 'loading' && (
-        <p className="status" role="status">
-          Loading announcements...
-        </p>
+        <div role="status" aria-live="polite">
+          <span className="visually-hidden">Loading announcements...</span>
+          <ul className="feed__list" aria-hidden="true">
+            {SKELETON_KEYS.map((key) => (
+              <li key={key}>
+                <AnnouncementCardSkeleton />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {status === 'error' && (
-        <div className="status status--error" role="alert">
-          <p>Could not load announcements.</p>
-          <button
-            type="button"
-            onClick={() => setRetryToken((token) => token + 1)}
-          >
-            Retry
-          </button>
+        <div role="alert">
+          <EmptyState
+            tone="error"
+            icon={<AlertIcon size={26} />}
+            title="Could not load announcements"
+            description="Something went wrong reaching the service."
+            action={
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setRetryToken((token) => token + 1)}
+              >
+                Retry
+              </button>
+            }
+          />
         </div>
       )}
 
       {status === 'ready' && (
         <>
-          <div className="feed__controls">
-            <input
-              type="search"
-              className="feed__search"
-              placeholder="Search by title"
-              aria-label="Search announcements by title"
-              value={query}
-              onChange={(event) => updateParam('q', event.target.value)}
-            />
-            <fieldset className="feed__filters">
-              <legend className="visually-hidden">Filter by category</legend>
-              {FILTERS.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  className="chip"
-                  aria-pressed={activeCategory === category}
-                  onClick={() => updateParam('category', category)}
-                >
-                  {category}
-                </button>
-              ))}
-            </fieldset>
-          </div>
-
-          <p className="feed__count" role="status">
-            {filtered.length === 1
-              ? '1 announcement'
-              : `${filtered.length} announcements`}
-            {urgentCount > 0 ? ` · ${urgentCount} urgent` : ''}
+          <p className="visually-hidden" role="status" aria-live="polite">
+            {announced}
           </p>
 
+          <AnnouncementFilters
+            query={query}
+            category={category}
+            onQueryChange={setQuery}
+            onCategoryChange={setCategory}
+          />
+
           {filtered.length === 0 ? (
-            <p className="status">No announcements match your filters.</p>
+            <EmptyState
+              icon={<MegaphoneIcon size={28} />}
+              title="No announcements match your filters"
+              description="Try a different search term or category."
+              action={
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => {
+                    setQuery('')
+                    setCategory('All')
+                  }}
+                >
+                  Clear filters
+                </button>
+              }
+            />
           ) : (
             <ul className="feed__list">
               {filtered.map((announcement) => (
