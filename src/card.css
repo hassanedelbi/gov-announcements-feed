@@ -1,0 +1,233 @@
+/* Feed list + announcement cards. Colours come from the DGE palette tokens, so
+   the boxed-card design reads as native to their brand. */
+.feed__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space);
+}
+
+.card {
+  position: relative;
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  /* A faint resting shadow lifts each card off the page; the hover shadow below
+     deepens it. */
+  box-shadow: 0 1px 2px light-dark(rgb(38 50 56 / 0.06), rgb(0 0 0 / 0.32));
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Urgent items carry a danger-coloured rail at the inline start, so they stand
+   out in a list scan and for low-colour-vision users (not by hue alone). A
+   pseudo-element, so the hover border-colour change never overrides it. */
+.card--urgent::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--color-urgent-bg);
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+  pointer-events: none;
+}
+
+/* A gentle lift with the brand accent picking out the border. */
+.card:hover,
+.card:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 10px 24px -14px
+    light-dark(rgb(38 50 56 / 0.45), rgb(0 0 0 / 0.7));
+}
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Sits above the card's stretched link so the bookmark toggle stays tappable. */
+.card__action {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.bookmark-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.bookmark-toggle:hover {
+  transform: scale(1.12);
+}
+
+.bookmark-toggle:hover,
+.bookmark-toggle[aria-pressed="true"] {
+  color: var(--color-accent);
+}
+
+/* Category + urgency badges. inline-flex so the urgent glyph aligns with its
+   label; each category fill is set by its modifier below. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 5px;
+  color: var(--color-on-fill);
+  background: var(--color-badge-bg);
+  white-space: nowrap;
+}
+
+.badge--health {
+  background: var(--color-cat-health);
+}
+
+.badge--transport {
+  background: var(--color-cat-transport);
+}
+
+.badge--education {
+  background: var(--color-cat-education);
+}
+
+.badge--infrastructure {
+  background: var(--color-cat-infrastructure);
+}
+
+.badge--urgent {
+  background: var(--color-urgent-bg);
+}
+
+.card__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+/* Underline grows from the start edge on hover instead of toggling on, which
+   reads as a deliberate motion rather than a default link state. */
+.card__title a {
+  color: var(--color-primary);
+  text-decoration: none;
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    color 0.18s ease,
+    background-size 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The growing accent underline is the affordance; the title stays charcoal so
+   it keeps its ~13:1 contrast (coral text on the card is only ~3.2:1). */
+.card__title a:hover,
+.card__title a:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/* Stretched link: the title's hit area covers the whole card, so tapping
+   anywhere on the card opens it. The bookmark button stays clickable via its
+   own z-index above this overlay. .card is the positioned ancestor. */
+.card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card__excerpt {
+  margin: 0;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Skeleton loading: a quiet shimmer, calmer than a spinner and matching the
+   shape of the content it stands in for. */
+.skeleton {
+  display: block;
+  border-radius: 4px;
+  background-color: color-mix(
+    in oklab,
+    var(--color-text-muted) 28%,
+    var(--color-bg)
+  );
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-bg) 55%, transparent),
+    transparent
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Touch devices: grow the small controls to a 44px minimum target (WCAG 2.5.5)
+   without inflating them on precise pointers. The pill measures the chip's real
+   box, so it follows the taller height automatically. */
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+  }
+
+  .bookmark-toggle {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

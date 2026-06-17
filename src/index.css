@@ -31,6 +31,14 @@
   --color-selected-bg: light-dark(#263238, #e6edf0);
   --color-selected-text: light-dark(#ffffff, #0f1419);
 
+  /* Category badges: restrained Material tones from the DGE blue-grey family,
+     each AA (>=4.5:1) with white text in both schemes. Infrastructure reuses the
+     brand blue-grey link tone; coral stays reserved for interaction and urgency. */
+  --color-cat-health: #00796b; /* teal 700 */
+  --color-cat-transport: #1565c0; /* blue 800 */
+  --color-cat-education: #6a1b9a; /* purple 800 */
+  --color-cat-infrastructure: #455a64; /* blue-grey 700 */
+
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
@@ -62,6 +70,9 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  /* Remove the mobile tap-highlight rectangle (it ignores border-radius and
+     lingers while held); our own hover/active/pill states give the feedback. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -120,76 +131,101 @@ a {
   border: 0;
 }
 
-/* Layout (logical properties keep it RTL-ready). */
-.app-header {
-  border-block-end: 1px solid var(--color-border);
-  background: var(--color-bg);
-}
-
-.nav {
-  max-width: var(--max-width);
-  margin-inline: auto;
-  padding: var(--space);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem var(--space);
-}
-
-.nav__brand {
-  font-weight: 700;
-  font-size: 1.125rem;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.nav__bookmarks {
-  margin-inline-start: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.nav__bookmarks:hover {
-  color: var(--color-accent);
-}
-
-.nav__badge {
+/* Buttons / link-buttons. .btn is the filled brand action (Retry, Browse);
+   .btn-ghost is the low-emphasis outline (Clear filters). */
+.btn,
+.btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  padding-inline: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.95rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radius);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.12s ease;
+}
+
+.btn {
   color: var(--color-on-fill);
   background: var(--color-badge-bg);
-  border-radius: 999px;
+  border: 1px solid transparent;
 }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+.btn:hover {
+  background: var(--color-accent);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
   color: var(--color-primary);
-  background: var(--color-surface);
+  background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
-  cursor: pointer;
 }
 
+.btn-ghost:hover {
+  border-color: var(--color-accent);
+}
+
+/* Shared "nothing here" / error surface (no results, no bookmarks, not-found,
+   route error), so each reads consistently instead of as a bare paragraph. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 2.75rem var(--space);
+  color: var(--color-text-muted);
+}
+
+.empty-state__icon {
+  display: inline-flex;
+  color: var(--color-text-muted);
+  opacity: 0.65;
+}
+
+.empty-state--error .empty-state__icon {
+  color: var(--color-urgent-text);
+  opacity: 1;
+}
+
+.empty-state__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.empty-state__text {
+  margin: 0;
+  max-width: 36ch;
+}
+
+.empty-state__action {
+  margin-block-start: 0.4rem;
+}
+
+/* App shell. */
 .app-main {
   flex: 1;
   width: 100%;
   max-width: var(--max-width);
   margin-inline: auto;
   padding: var(--space);
+  /* Leave room under the content so the fixed back-to-top control never sits on
+     top of the last line on short/mobile pages. */
+  padding-block-end: 4.5rem;
 }
 
 /* main is only focused programmatically on route change, so it needs no ring. */

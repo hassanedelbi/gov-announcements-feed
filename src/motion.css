@@ -1,0 +1,119 @@
+/* Motion layer. Imported last so the reduced-motion overrides below win the
+   cascade over the component transitions they disable (equal specificity, so
+   source order decides). */
+
+/* Back-to-top: a floating control that fades in once the page is scrolled.
+   Fixed to the block/inline end (logical, so it mirrors under RTL). */
+.back-to-top {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  /* badge-bg stays dark enough for a white icon in both themes; --color-primary
+     inverts to near-white in dark mode and would hide the arrow. */
+  color: var(--color-on-fill);
+  background: var(--color-badge-bg);
+  border: 1px solid var(--color-badge-bg);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -8px light-dark(rgb(38 50 56 / 0.5), rgb(0 0 0 / 0.7));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.5rem);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.2s,
+    background-color 0.18s ease;
+}
+
+.back-to-top[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+/* View transitions. React Router wraps feed -> detail navigation in a view
+   transition (the `viewTransition` prop on the card link). The selected
+   announcement title is the one named element, so it morphs between the feed
+   row and the detail heading while the rest cross-fades. The custom timing is
+   gated on motion being allowed; under reduced motion it is simply not defined,
+   so nothing animates. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(announcement-title) {
+    animation-duration: 0.32s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The old (small list) title scaled up into the heading box reads as a ghost
+     zooming toward you, so fade it out almost immediately and let only the
+     destination heading ease in. The group still moves it into place. */
+  ::view-transition-old(announcement-title) {
+    animation-duration: 0.1s;
+    animation-timing-function: ease-out;
+  }
+
+  ::view-transition-new(announcement-title) {
+    animation-duration: 0.28s;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.26s;
+  }
+}
+
+/* Reduced motion: snap the view transition (an author-origin rule beats the
+   browser default with no !important) and drop the decorative card motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  /* Looping/entrance animations stop (placeholders stay visible, just static);
+     the active-page underline still shows, it just no longer wipes in. */
+  .skeleton,
+  .nav__badge,
+  .theme-toggle svg {
+    animation: none;
+  }
+
+  .card,
+  .card__title a,
+  .bookmark-toggle,
+  .back-to-top,
+  .back__arrow,
+  .nav__link::after,
+  .chip,
+  .chip-pill,
+  .feed__search {
+    transition: none;
+  }
+
+  .card:hover,
+  .card:focus-within,
+  .back-to-top,
+  .back-to-top:hover,
+  .back:hover .back__arrow,
+  .back:focus-visible .back__arrow {
+    transform: none;
+  }
+
+  /* Keep the indicator functional without the wipe animation. */
+  .nav__link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
