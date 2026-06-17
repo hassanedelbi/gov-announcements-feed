@@ -32,7 +32,12 @@ export function RootLayout() {
         <Outlet />
       </main>
       <footer className="app-footer">
-        <p>© {new Date().getFullYear()} GovAnnounce</p>
+        <p>
+          © {new Date().getFullYear()} GovAnnounce ·{' '}
+          <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">
+            Sitemap
+          </a>
+        </p>
       </footer>
       <BackToTop />
       <ScrollRestoration />
